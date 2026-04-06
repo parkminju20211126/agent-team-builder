@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Team Builder</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>Agent Team Builder</h1>
+            </div>
+            <p class="subtitle">요구사항 한 줄이면, 에이전트 팀이 완성됩니다</p>
+        </header>
+
+        <!-- Input Section -->
+        <section class="input-section">
+            <label for="requirement">어떤 에이전트 팀을 만들까요?</label>
+            <div class="input-row">
+                <textarea id="requirement" placeholder="예: 부동산 매물 추천이랑 계약 검토해주는 에이전트 팀 만들어줘" rows="2"></textarea>
+                <button id="buildBtn" onclick="startAnalysis()">
+                    <span class="btn-text">팀 설계하기</span>
+                    <span class="btn-loading" style="display:none;">
+                        <span class="spinner"></span> 분석 중...
+                    </span>
+                </button>
+            </div>
+            <div class="examples" id="examples"></div>
+        </section>
+
+        <!-- Progress Section -->
+        <section class="progress-section" id="progressSection" style="display:none;">
+            <div class="progress-steps">
+                <div class="step" id="step1">
+                    <div class="step-circle">1</div>
+                    <span>도메인 분석</span>
+                </div>
+                <div class="step-line" id="line1"></div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <span>프롬프트 생성</span>
+                </div>
+                <div class="step-line" id="line2"></div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <span>패턴 추천</span>
+                </div>
+                <div class="step-line" id="line3"></div>
+                <div class="step" id="step4">
+                    <div class="step-circle">4</div>
+                    <span>코드 생성</span>
+                </div>
+                <div class="step-line" id="line4"></div>
+                <div class="step" id="step5">
+                    <div class="step-circle">5</div>
+                    <span>완료</span>
+                </div>
+            </div>
+            <p class="progress-label" id="progressLabel"></p>
+        </section>
+
+        <!-- Checkpoint 1: 에이전트 편집 -->
+        <section class="checkpoint-section" id="checkpoint1" style="display:none;">
+            <div class="checkpoint-card">
+                <div class="checkpoint-header">
+                    <h3>에이전트 구성을 확인해주세요</h3>
+                    <p class="checkpoint-desc">에이전트를 추가, 삭제, 수정할 수 있습니다. 확인 후 다음 단계로 진행하세요.</p>
+                </div>
+                <div id="agentEditor" class="agent-editor"></div>
+                <div class="checkpoint-actions">
+                    <button class="btn-add" onclick="addAgent()">+ 에이전트 추가</button>
+                    <button class="btn-primary" onclick="proceedToDesign()">
+                        <span class="btn-text">다음 단계 →</span>
+                        <span class="btn-loading" style="display:none;"><span class="spinner"></span> 설계 중...</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Checkpoint 2: 패턴 선택 -->
+        <section class="checkpoint-section" id="checkpoint2" style="display:none;">
+            <div class="checkpoint-card">
+                <div class="checkpoint-header">
+                    <h3>커뮤니케이션 패턴을 선택해주세요</h3>
+                    <p class="checkpoint-desc">AI가 추천한 패턴을 확인하고, 원하시면 다른 패턴을 선택할 수 있습니다.</p>
+                </div>
+                <div id="patternSelector" class="pattern-selector"></div>
+                <div class="checkpoint-actions">
+                    <button class="btn-primary" onclick="proceedToGenerate()">
+                        <span class="btn-text">코드 생성 →</span>
+                        <span class="btn-loading" style="display:none;"><span class="spinner"></span> 생성 중...</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection" style="display:none;">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('diagram')">팀 구성도</button>
+                <button class="tab" onclick="switchTab('agents')">에이전트 목록</button>
+                <button class="tab" onclick="switchTab('prompts')">프롬프트</button>
+                <button class="tab" onclick="switchTab('pattern')">패턴 분석</button>
+                <button class="tab" onclick="switchTab('code')">코드</button>
+            </div>
+
+            <div class="tab-content active" id="tab-diagram">
+                <div class="card">
+                    <div class="diagram-header">
+                        <h3>에이전트 팀 구성도</h3>
+                        <button class="diagram-save-btn" onclick="saveDiagramAsImage()">이미지 저장</button>
+                    </div>
+                    <div id="mermaidDiagram" class="mermaid-container"></div>
+                </div>
+            </div>
+            <div class="tab-content" id="tab-agents">
+                <div id="agentCards" class="agent-cards"></div>
+            </div>
+            <div class="tab-content" id="tab-prompts">
+                <div id="promptAccordion" class="accordion"></div>
+            </div>
+            <div class="tab-content" id="tab-pattern">
+                <div id="patternAnalysis" class="card"></div>
+            </div>
+            <div class="tab-content" id="tab-code">
+                <div id="codeOutput" class="card"></div>
+            </div>
+
+            <div class="actions">
+                <button class="action-btn" onclick="downloadJSON()">JSON 다운로드</button>
+                <button class="action-btn" onclick="copyJSON()">클립보드 복사</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
